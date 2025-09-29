@@ -148,20 +148,72 @@ rm -rf "$BUILD_DIR"
 verbose "Creating build directory: $BUILD_DIR"
 mkdir -p "$BUILD_DIR"
 
-# Copy source to build directory
+# Copy source to build directory (excluding build artifacts)
 log "Copying source files..."
-verbose "Copying from $SOURCE_DIR to $BUILD_DIR"
-if [ "$VERBOSE" = "1" ]; then
-    cp -rv "$SOURCE_DIR"/* "$BUILD_DIR/" || {
-        error "Failed to copy source files"
-        exit 1
-    }
+verbose "Copying from $SOURCE_DIR to $BUILD_DIR (excluding build artifacts)"
+
+# Create rsync command to exclude build artifacts
+RSYNC_EXCLUDES=(
+    "--exclude=obj-*"
+    "--exclude=build"
+    "--exclude=CMakeCache.txt"
+    "--exclude=CMakeFiles"
+    "--exclude=cmake_install.cmake"
+    "--exclude=Makefile"
+    "--exclude=*.deb"
+    "--exclude=*.dsc"
+    "--exclude=*.changes"
+    "--exclude=*.buildinfo"
+    "--exclude=*.ddeb"
+    "--exclude=*.tar.*"
+    "--exclude=debian"
+    "--exclude=.git"
+    "--exclude=.gitignore"
+)
+
+# Use rsync if available, otherwise use find/cp with exclusions
+if command -v rsync >/dev/null 2>&1; then
+    verbose "Using rsync for efficient copying with exclusions"
+    if [ "$VERBOSE" = "1" ]; then
+        rsync -av "${RSYNC_EXCLUDES[@]}" "$SOURCE_DIR/" "$BUILD_DIR/" || {
+            error "Failed to copy source files with rsync"
+            exit 1
+        }
+    else
+        rsync -a "${RSYNC_EXCLUDES[@]}" "$SOURCE_DIR/" "$BUILD_DIR/" || {
+            error "Failed to copy source files with rsync"
+            exit 1
+        }
+    fi
 else
-    cp -r "$SOURCE_DIR"/* "$BUILD_DIR/" || {
-        error "Failed to copy source files"
+    verbose "rsync not available, using find/cp with exclusions"
+    # Fallback: use find to copy while excluding build artifacts
+    (
+        cd "$SOURCE_DIR"
+        find . -type f \
+            ! -path "./obj-*" \
+            ! -path "./build/*" \
+            ! -path "./CMakeFiles/*" \
+            ! -name "CMakeCache.txt" \
+            ! -name "cmake_install.cmake" \
+            ! -name "Makefile" \
+            ! -name "*.deb" \
+            ! -name "*.dsc" \
+            ! -name "*.changes" \
+            ! -name "*.buildinfo" \
+            ! -name "*.ddeb" \
+            ! -name "*.tar.*" \
+            ! -path "./debian/*" \
+            ! -path "./.git/*" \
+            ! -name ".gitignore" \
+            -exec cp --parents {} "$BUILD_DIR/" \;
+    ) || {
+        error "Failed to copy source files with find/cp"
         exit 1
     }
 fi
+
+verbose "Source files copied successfully, excluding build artifacts"
 
 # Copy debian packaging
 log "Adding Debian packaging..."
