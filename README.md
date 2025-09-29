@@ -16,31 +16,66 @@ sudo apt install debhelper-compat cmake pkg-config build-essential git
 
 ### Building Packages
 
-**⚠️ Important:** The packaging must be built from within the main Clipper2 source directory, not from this packaging repository.
+This packaging repository maintains **complete separation** from the source code. You can build packages without modifying the main source directory.
 
-1. **Clone this repository and the upstream source:**
+#### Method 1: Using the Makefile (Recommended)
+
+1. **Clone both repositories:**
    ```bash
    git clone <this-repo-url> clipper2-debian
    git clone https://github.com/AngusJohnson/Clipper2.git
+   cd clipper2-debian
    ```
 
-2. **Copy packaging files to source and build:**
+2. **Build packages:**
    ```bash
-   cp -r clipper2-debian/debian Clipper2/
-   cd Clipper2
-   dpkg-buildpackage -us -uc
+   make packages
    ```
 
-3. **Install the packages:**
+3. **Install packages:**
    ```bash
-   cd ..
-   sudo dpkg -i libclipper2-1_*.deb libclipper2-dev_*.deb
+   make install
    ```
 
-### Quick One-Liner Build
+#### Method 2: Using the build script
+
 ```bash
-# From the clipper2-debian directory:
-cp -r debian ../Clipper2/ && cd ../Clipper2 && dpkg-buildpackage -us -uc
+cd clipper2-debian
+./build-packages.sh ../Clipper2
+```
+
+#### Method 3: Manual build (maintains separation)
+
+```bash
+# Create temporary build directory
+BUILD_DIR=/tmp/clipper2-build
+rm -rf $BUILD_DIR && mkdir -p $BUILD_DIR
+
+# Copy source and packaging
+cp -r ../Clipper2/* $BUILD_DIR/
+cp -r debian $BUILD_DIR/
+
+# Build packages
+cd $BUILD_DIR && dpkg-buildpackage -us -uc
+
+# Move packages back to packaging directory
+mv ../*.deb ../*.dsc ../*.changes ../clipper2-debian/
+
+# Clean up
+rm -rf $BUILD_DIR
+```
+
+### Additional Commands
+
+```bash
+# Check package quality
+make check
+
+# Clean build artifacts
+make clean
+
+# Use custom source location
+make SOURCE_DIR=/path/to/Clipper2 packages
 ```
 
 ## Generated Packages
