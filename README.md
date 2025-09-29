@@ -16,27 +16,32 @@ sudo apt install debhelper-compat cmake pkg-config build-essential git
 
 ### Building Packages
 
+**⚠️ Important:** The packaging must be built from within the main Clipper2 source directory, not from this packaging repository.
+
 1. **Clone this repository and the upstream source:**
    ```bash
    git clone <this-repo-url> clipper2-debian
    git clone https://github.com/AngusJohnson/Clipper2.git
    ```
 
-2. **Copy packaging files to source:**
+2. **Copy packaging files to source and build:**
    ```bash
    cp -r clipper2-debian/debian Clipper2/
    cd Clipper2
-   ```
-
-3. **Build the packages:**
-   ```bash
    dpkg-buildpackage -us -uc
    ```
 
-4. **Install the packages:**
+3. **Install the packages:**
    ```bash
-   sudo dpkg -i ../libclipper2-1_*.deb ../libclipper2-dev_*.deb
+   cd ..
+   sudo dpkg -i libclipper2-1_*.deb libclipper2-dev_*.deb
    ```
+
+### Quick One-Liner Build
+```bash
+# From the clipper2-debian directory:
+cp -r debian ../Clipper2/ && cd ../Clipper2 && dpkg-buildpackage -us -uc
+```
 
 ## Generated Packages
 
