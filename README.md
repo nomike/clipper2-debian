@@ -42,6 +42,12 @@ This packaging repository maintains **complete separation** from the source code
 ```bash
 cd clipper2-debian
 ./build-packages.sh ../Clipper2
+
+# With options
+./build-packages.sh --help                    # Show help
+./build-packages.sh --verbose ../Clipper2     # Verbose output
+./build-packages.sh --quiet ../Clipper2       # Quiet mode
+./build-packages.sh --keep ../Clipper2        # Keep build directory
 ```
 
 #### Method 3: Manual build (maintains separation)
