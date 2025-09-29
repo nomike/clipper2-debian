@@ -1,0 +1,40 @@
+# Debian packaging build artifacts
+*.deb
+*.dsc
+*.changes
+*.buildinfo
+*.ddeb
+*.tar.xz
+*.tar.gz
+*.tar.bz2
+
+# Build directories
+obj-*/
+build/
+
+# Generated debian files
+debian/tmp/
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/*-dbgsym/
+debian/*.debhelper.log
+debian/*.substvars
+debian/libclipper2-*/
+
+# CMake build files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+!*.cmake.in
+
+# Editor files
+*~
+.#*
+\#*\#
+*.swp
+*.swo
+.DS_Store
